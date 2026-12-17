@@ -99,6 +99,18 @@ test('omitted presentation keeps combined accessories', () => {
     assert.equal(byName(accessories, 'Upstairs Smoke').getService(Service.Switch), undefined);
 });
 
+test('smoke and CO accessories are left untouched in every presentation, as before', () => {
+    for (const zoneBypassPresentation of [undefined, 'combined', 'separate', 'disabled']) {
+        const cached = new MockPlatformAccessory('Upstairs Smoke', sensorUuid('smoke', 9));
+        cached.addService(Service.SmokeSensor, 'Upstairs Smoke');
+        const stray = cached.addService(Service.Switch, 'unrelated');
+        const { accessories, api } = launch({ zoneBypassPresentation }, [cached]);
+        assert.equal(byName(accessories, 'Upstairs Smoke').getService(Service.Switch), stray);
+        assert.ok(!api.updated.includes(cached));
+        assert.ok(!accessories.some(a => a.UUID === bypassUuid(9)));
+    }
+});
+
 test('separate presentation registers independent sensor and bypass accessories', () => {
     const { accessories } = launch({ zoneBypassPresentation: 'separate' });
     const expected = { 5: ['door', Service.ContactSensor], 6: ['motion', Service.MotionSensor],

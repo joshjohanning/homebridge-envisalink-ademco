@@ -70,10 +70,13 @@ class EnvisalinkZoneAccessory {
   
   }
 
+  static supportsBypassSwitch(config) {
+    return !['smoke', 'co'].includes(config.sensorType);
+  }
+
   // Returns 'combined', 'separate' or 'none' for this zone's individual bypass switch.
   static resolveBypassMode(config) {
-    const supportsBypass = !['smoke', 'co'].includes(config.sensorType);
-    if (!supportsBypass || !config.bypassEnabled || config.masterBypass) return 'none';
+    if (!EnvisalinkZoneAccessory.supportsBypassSwitch(config) || !config.bypassEnabled || config.masterBypass) return 'none';
     if (config.bypassPresentation === 'separate') return 'separate';
     if (config.bypassPresentation === 'disabled') return 'none';
     return 'combined';
@@ -182,6 +185,9 @@ class EnvisalinkZoneAccessory {
            
       break;
     }
+
+    // Smoke and CO zones never had a bypass switch; leave their services untouched as before.
+    if (!EnvisalinkZoneAccessory.supportsBypassSwitch(this.config)) return;
 
     // Combined mode keeps the switch on the sensor accessory; all other modes must not leave one behind.
     const swbypass = this.accessory.getService(this.Service.Switch);
