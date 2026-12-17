@@ -101,6 +101,12 @@ The options below are grouped to match the sections of the Homebridge configurat
 
   **Note:** Once your system is disarmed, bypassed zones must be bypassed again before the system can be armed. An optional feature allows the plugin to remember zone status; see [bypassedMemory](#bypassedmemory).
 - `quickbypass`: `true` | `false`. *Optional.* Indicates that the panel supports quick (force) bypass, which must be pre-configured on the alarm panel (refer to your panel programming guide). If `quickbypass` is not enabled, the bypass switch can only bypass zones that are monitored in HomeKit and have `bypassEnabled` set to `true`. If it is enabled, "Quick Bypass" lets you bypass all open (faulted) zones without configuring zones individually, and performs the operation quickly.
+- `zoneBypassPresentation`: `combined` | `separate` | `disabled`. *Optional; defaults to `combined`.* Controls how bypass switches are exposed in HomeKit:
+  - `combined` (default) keeps the existing behavior: each zone-specific bypass switch is a service on the zone's sensor accessory.
+  - `separate` exposes each zone-specific bypass switch as its own accessory (for example, *Kitchen Back Door* and *Kitchen Back Door Bypass*). HomeKit assigns rooms per accessory, so you can keep the sensor in its real room and move the bypass switches to a dedicated room (for example, *Alarm Controls*). This prevents room-wide Siri commands such as "Turn on the kitchen" from also bypassing kitchen zones. Has no effect when `enabledbyPass` is `true`.
+  - `disabled` exposes sensors only and hides every bypass switch, including the global switch created by `enabledbyPass`.
+
+  Sensor accessories keep the same identity in every mode, so their names, rooms and automations are preserved. Switching from `combined` to `separate` creates new bypass accessories; automations that used the old combined switch must be updated. Changing this setting never bypasses or unbypasses zones on the panel. **Note:** A separate bypass switch can still be triggered by home-wide commands, scenes or by name; use `disabled` if HomeKit bypass control is not needed.
 
 ### bypassedMemory
 

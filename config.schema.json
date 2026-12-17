@@ -301,6 +301,17 @@
               "title": "Panel supports quick (i.e., force) bypass",
               "type": "boolean",
               "required": false
+            },
+            "zoneBypassPresentation": {
+              "title": "Individual zone bypass switch presentation",
+              "type": "string",
+              "required": false,
+              "description": "How individual zone bypass switches appear in HomeKit. Combined (default) adds the switch to the zone's sensor accessory. Separate exposes each switch as its own accessory so it can be assigned to a different room. Disabled hides all bypass switches, including the global Zone Bypass switch. Changing this setting never changes the panel's bypass state.",
+              "oneOf": [
+                { "title": "Combined with sensor (default)", "enum": ["combined"] },
+                { "title": "Separate accessory", "enum": ["separate"] },
+                { "title": "Disabled (sensors only)", "enum": ["disabled"] }
+              ]
             }
           }
         }
@@ -459,7 +470,8 @@
           "type": "array",
           "items": [
             "bypass[].enabledbyPass",
-            "bypass[].quickbypass"
+            "bypass[].quickbypass",
+            "bypass[].zoneBypassPresentation"
           ]
         },
         {
